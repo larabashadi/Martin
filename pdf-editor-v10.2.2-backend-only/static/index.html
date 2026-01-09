@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Editor PDF v10 (edición real con PyMuPDF)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="group">
+      <input id="pdfInput" type="file" accept="application/pdf"/>
+      <button id="prevBtn" disabled>◀ Página</button>
+      <button id="nextBtn" disabled>Página ▶</button>
+      <span id="pageInfo" class="pill">Sin PDF</span>
+    </div>
+
+    <div class="group">
+      <button id="toggleText" disabled>Detectar texto: OFF</button>
+      <button id="toggleImg" disabled>Detectar imágenes: OFF</button>
+      <button id="addText" disabled>+ Texto</button>
+      <button id="addImg" disabled>+ Imagen</button>
+      <input id="imgInput" type="file" accept="image/*" hidden/>
+    </div>
+
+    <div class="group">
+      <button id="addPage" disabled>+ Página</button>
+      <button id="addAdPage" disabled>+ Página publicidad</button>
+      <button id="dupPage" disabled>Duplicar</button>
+      <button id="delPage" class="danger" disabled>Eliminar pág.</button>
+      <button id="downloadBtn" disabled>Descargar PDF</button>
+    </div>
+  </div>
+</header>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<main>
+  <aside class="sidebar">
+    <div class="row">
+      <div class="pill">Selección</div>
+      <div class="pill" id="selType">Nada</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="row">
+      <div class="field">
+        <label>X</label>
+        <input id="x" type="number" step="1" disabled/>
+      </div>
+      <div class="field">
+        <label>Y</label>
+        <input id="y" type="number" step="1" disabled/>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>Ancho</label>
+        <input id="w" type="number" step="1" min="1" disabled/>
+      </div>
+      <div class="field">
+        <label>Alto</label>
+        <input id="h" type="number" step="1" min="1" disabled/>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field">
+      <label>Texto (editor enriquecido)</label>
+      <div class="rtToolbar">
+        <button type="button" id="rtBold" disabled><b>B</b></button>
+        <button type="button" id="rtItalic" disabled><i>I</i></button>
+        <button type="button" id="rtUnderline" disabled><u>U</u></button>
+        <label class="mini">Color <input id="rtColor" type="color" value="#111111" disabled/></label>
+        <label class="mini">Tamaño <input id="rtSize" type="number" min="6" max="200" value="14" disabled/></label>
+        <label class="mini">Fuente
+          <select id="rtFont" disabled>
+            <option value="Helvetica">Helvetica</option>
+            <option value="Arial">Arial</option>
+            <option value="Verdana">Verdana</option>
+            <option value="Tahoma">Tahoma</option>
+            <option value="Trebuchet MS">Trebuchet MS</option>
+            <option value="Georgia">Georgia</option>
+            <option value="Times">Times</option>
+            <option value="Garamond">Garamond</option>
+            <option value="Palatino">Palatino</option>
+            <option value="Courier">Courier</option>
+            <option value="Impact">Impact</option>
+            <option value="sans-serif">sans-serif</option>
+            <option value="serif">serif</option>
+            <option value="monospace">monospace</option>
+            <option value="__custom__">+ Fuente subida…</option>
+          </select>
+        </label>
+      </div>
+      <div id="richText" class="richText" contenteditable="true" spellcheck="false"></div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>Alineación</label>
+        <select id="align" disabled>
+          <option value="left">Izquierda</option>
+          <option value="center">Centro</option>
+          <option value="right">Derecha</option>
+          <option value="justify">Justificar</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Linea alto</label>
+        <input id="lineHeight" type="number" min="1" max="3" step="0.05" value="1.2" disabled/>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>Fondo (opcional)</label>
+        <input id="bg" type="color" value="#ffffff" disabled/>
+      </div>
+      <div class="field">
+        <label>Borde (opcional)</label>
+        <select id="border" disabled>
+          <option value="false">No</option>
+          <option value="true">Sí</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>Eliminar contenido original (redact)</label>
+        <select id="redact" disabled>
+          <option value="true">Sí</option>
+          <option value="false">No</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Fondo activo</label>
+        <select id="useBg" disabled>
+          <option value="true">Sí</option>
+          <option value="false">No</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field">
+      <label>Fuente custom (TTF/OTF)</label>
+      <div class="row">
+        <input id="fontInput" type="file" accept=".ttf,.otf" disabled/>
+      </div>
+      <div class="help">Si subes una fuente, se usará en el próximo “Aplicar texto”.</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="row">
+      <button id="applyTextBtn" disabled>Aplicar texto</button>
+      <button id="applyImgBtn" disabled>Cambiar/poner imagen</button>
+    </div>
+
+    <div class="divider"></div>
+    <div class="help">
+      <b>Esto sí edita “de verdad”</b>: cuando marcas <i>redact</i>, se elimina el contenido original del PDF en esa caja y se escribe el nuevo texto/imagen.
+      <br/><br/>
+      <b>Nota:</b> No existe una forma universal de “refluir” el texto original de un PDF como en Word. Esta aproximación es la más estable sin librerías comerciales.
+    </div>
+  </aside>
+
+  <section class="canvasWrap">
+    <div class="stage" id="stage">
+      <img id="pageImg" alt="Página PDF"/>
+      <div class="layer" id="layer"></div>
+    </div>
+  </section>
+</main>
+
+<script src="./app.js"></script>
+</body>
+</html>
